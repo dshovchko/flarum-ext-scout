@@ -29,7 +29,7 @@ trait SerializesAndRestoresWrappedModelIdentifiers
             }
         }
 
-        return parent::getRestoredPropertyValue($value);
+        return parent::getSerializedPropertyValue($value);
     }
 
     protected function restoreCollection($value)

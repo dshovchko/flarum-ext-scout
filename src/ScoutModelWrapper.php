@@ -14,9 +14,9 @@ class ScoutModelWrapper extends Model
 
     protected $table = 'scout_should_not_be_used';
 
-    protected $realModel;
+    protected ?Model $realModel;
 
-    public function __construct(Model $realModel)
+    public function __construct(?Model $realModel = null)
     {
         parent::__construct([]);
 
@@ -117,12 +117,12 @@ class ScoutModelWrapper extends Model
             call_user_func($builder->queryCallback, $query);
         }
 
-        $whereIn = in_array($this->getKeyType(), ['int', 'integer']) ?
+        $whereIn = in_array($this->getScoutKeyType(), ['int', 'integer']) ?
             'whereIntegerInRaw' :
             'whereIn';
 
         return $query->{$whereIn}(
-            $this->getScoutKeyName(), $ids
+            $this->realModel->getQualifiedKeyName(), $ids
         );
     }
 
@@ -193,14 +193,19 @@ class ScoutModelWrapper extends Model
         return $this->realModel->getKey();
     }
 
+    public function getScoutKeyType()
+    {
+        return $this->realModel->getKeyType();
+    }
+
     public function getScoutKeyName()
     {
-        return $this->realModel->getQualifiedKeyName();
+        return $this->realModel->getKeyName();
     }
 
     protected static function usesSoftDelete()
     {
-        throw new \Exception('Native Laravel soft delete meta not implemented in Scout for Flarum');
+        return false;
     }
 
     /**

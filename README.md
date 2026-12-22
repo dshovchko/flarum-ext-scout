@@ -2,7 +2,7 @@
 
 [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/dshovchko/flarum-ext-scout/blob/main/LICENSE.txt) [![Latest Stable Version](https://img.shields.io/packagist/v/dshovchko/flarum-ext-scout.svg)](https://packagist.org/packages/dshovchko/flarum-ext-scout) [![Total Downloads](https://img.shields.io/packagist/dt/dshovchko/flarum-ext-scout.svg)](https://packagist.org/packages/dshovchko/flarum-ext-scout)
 
-Integrates [Laravel Scout](https://laravel.com/docs/9.x/scout) with [Flarum](https://flarum.org/) discussion and user search.
+Integrates [Laravel Scout](https://laravel.com/docs/13.x/scout) (`^11.0`) with [Flarum 2.x](https://flarum.org/) discussion and user search.
 
 This is a fork of the original Scout Search extension. It adds a configurable **discussion ranking strategy** so you can choose how title and post matches are prioritized.
 We introduced this because the original merge of discussion and post indices can sometimes surface post content matches above exact title matches, which is not ideal for some communities.
@@ -83,12 +83,18 @@ What each setting does isn't entirely clear, TNTSearch own documentation doesn't
 
 **As You Type** and **Search Boolean** are hard-coded to enabled, though they don't seem to work as described in TNTSearch documentation.
 
+## Requirements
+
+- Flarum `^2.0`
+- PHP `^8.3`
+
+> For Flarum 1.x support, use version `^0.3`: `composer require dshovchko/flarum-ext-scout:^0.3`
+
 ## Installation
 
-> This extension is still experimental. Please test on a staging server first.
-> I have not tested Algolia personally yet, but from feedback it seems to be working.
+> Please test on a staging server first.
 
-    composer require dshovchko/flarum-ext-scout
+    composer require dshovchko/flarum-ext-scout:^2.0
 
 ## Supported extensions and fields
 

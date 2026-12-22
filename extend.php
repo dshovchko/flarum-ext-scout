@@ -3,6 +3,8 @@
 namespace ClarkWinkelmann\Scout;
 
 use ClarkWinkelmann\Scout\Extend\Scout as ScoutExtend;
+use Flarum\Api\Resource\ForumResource;
+use Flarum\Api\Schema;
 use Flarum\Discussion\Discussion;
 use Flarum\Discussion\Event as DiscussionEvent;
 use Flarum\Discussion\Search\DiscussionSearcher;
@@ -10,6 +12,8 @@ use Flarum\Extend;
 use Flarum\Post\CommentPost;
 use Flarum\Post\Post;
 use Flarum\Post\Event as PostEvent;
+use Flarum\Search\Database\DatabaseSearchDriver;
+use Flarum\Settings\SettingsRepositoryInterface;
 use Flarum\User\Search\UserSearcher;
 use Flarum\User\User;
 use Flarum\User\Event as UserEvent;
@@ -25,10 +29,24 @@ return [
     (new Extend\ServiceProvider())
         ->register(ScoutServiceProvider::class),
 
-    (new Extend\SimpleFlarumSearch(DiscussionSearcher::class))
-        ->setFullTextGambit(Search\DiscussionGambit::class),
-    (new Extend\SimpleFlarumSearch(UserSearcher::class))
-        ->setFullTextGambit(Search\UserGambit::class),
+    (new Extend\SearchDriver(DatabaseSearchDriver::class))
+        ->setFulltext(DiscussionSearcher::class, Search\DiscussionFulltextFilter::class)
+        ->setFulltext(UserSearcher::class, Search\UserFulltextFilter::class),
+
+    (new Extend\ApiResource(ForumResource::class))
+        ->field('searchMinLength', function (Schema\Integer $field) {
+            return $field->get(function () {
+                /** @var SettingsRepositoryInterface $settings */
+                $settings = resolve(SettingsRepositoryInterface::class);
+                $scoutMin = (int) $settings->get('clarkwinkelmann-scout.queryMinLength');
+
+                if ($scoutMin > 0) {
+                    return $scoutMin;
+                }
+
+                return filter_var($settings->get('search_min_length'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 3;
+            });
+        }),
 
     (new Extend\Console())
         ->command(Console\FlushCommand::class)
