@@ -17,12 +17,17 @@ class RemoveFromSearch extends \Laravel\Scout\Jobs\RemoveFromSearch
 
         return new RemoveableScoutCollection(
             collect($value->id)->map(function ($id) use ($value) {
-                $model = new ScoutModelWrapper(new $value->class);
+                $realModel = new $value->class;
+                $model = new ScoutModelWrapper($realModel);
 
                 $keyName = $model->getScoutKeyName();
-                $keyType = is_string($id) ? 'string' : 'int';
+                $keyType = $realModel->getKeyType();
 
-                $model->getRealModel()->setKeyType($keyType)->forceFill([$keyName => $id]);
+                if (in_array($keyType, ['int', 'integer'], true) && is_numeric($id)) {
+                    $id = (int) $id;
+                }
+
+                $realModel->forceFill([$keyName => $id]);
                 $model->setKeyType($keyType)->forceFill([$keyName => $id]);
 
                 return $model;

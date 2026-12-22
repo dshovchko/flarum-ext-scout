@@ -30,16 +30,20 @@ class UserFulltextFilter extends AbstractFulltextFilter
         }
 
         $builder = ScoutStatic::makeBuilder(User::class, $value);
+        if (!$builder->limit) {
+            $builder->take(200);
+        }
 
         $ids = $builder->keys()->all();
+
+        if ($ids === []) {
+            $state->getQuery()->whereRaw('1 = 0');
+            return;
+        }
 
         $state->getQuery()->whereIn('users.id', $ids);
 
         $state->setDefaultSort(function ($query) use ($ids) {
-            if (!count($ids)) {
-                return;
-            }
-
             $query->orderByRaw('FIELD(users.id' . str_repeat(', ?', count($ids)) . ')', $ids);
         });
     }
