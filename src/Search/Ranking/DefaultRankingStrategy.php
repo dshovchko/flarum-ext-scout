@@ -25,6 +25,7 @@ class DefaultRankingStrategy implements RankingStrategyInterface
         // keep a FIELD() statement and just hard-code some values to prevent SQL errors
         // we know nothing will be returned anyway, so it doesn't really matter what impact it has on the query
         $postIdsSql = $postIdsCount > 0 ? str_repeat(', ?', count($postIds)) : ', 0';
+        $discussionIdsSql = count($discussionIds) > 0 ? str_repeat(', ?', count($discussionIds)) : ', 0';
 
         $query = $search->getQuery()->getQuery();
         $grammar = $query->getGrammar();
@@ -79,8 +80,15 @@ class DefaultRankingStrategy implements RankingStrategyInterface
             ->groupBy('discussions.id')
             ->addBinding($subquery->getBindings(), 'join');
 
-        $search->setDefaultSort(function ($query) use ($postIdsSql, $postIds) {
-            $query->orderByRaw('FIELD(posts_ft.most_relevant_post_id' . $postIdsSql . ')', $postIds);
+        $search->setDefaultSort(function ($query) use ($postIdsSql, $postIds, $discussionIdsSql, $discussionIds) {
+            $query
+                ->orderByRaw('CASE WHEN posts_ft.most_relevant_post_id IS NOT NULL THEN 0 ELSE 1 END')
+                ->orderByRaw(
+                    'CASE WHEN posts_ft.most_relevant_post_id IS NOT NULL ' .
+                    'THEN FIELD(posts_ft.most_relevant_post_id' . $postIdsSql . ') ' .
+                    'ELSE FIELD(discussions.id' . $discussionIdsSql . ') END',
+                    array_merge($postIds, $discussionIds)
+                );
         });
     }
 }

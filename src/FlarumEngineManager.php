@@ -2,7 +2,6 @@
 
 namespace ClarkWinkelmann\Scout;
 
-use Algolia\AlgoliaSearch\Algolia;
 use Algolia\AlgoliaSearch\Support\AlgoliaAgent as Algolia4UserAgent;
 use Algolia\AlgoliaSearch\Support\UserAgent as Algolia3UserAgent;
 use Exception;
@@ -24,8 +23,6 @@ class FlarumEngineManager extends EngineManager
      */
     public function createAlgoliaDriver(): AlgoliaEngine
     {
-        $this->ensureAlgoliaClientIsInstalled();
-
         /**
          * @var SettingsRepositoryInterface $settings
          */
@@ -48,7 +45,7 @@ class FlarumEngineManager extends EngineManager
             $algoliaConfig['write_timeout'] = (int) $writeTimeout;
         }
 
-        if (version_compare(Algolia::VERSION, '4.0.0', '>=')) {
+        if (class_exists(Algolia4UserAgent::class)) {
             Algolia4UserAgent::addAlgoliaAgent('Laravel Scout', 'Laravel Scout', Scout::VERSION);
 
             return Algolia4Engine::make(
@@ -58,13 +55,17 @@ class FlarumEngineManager extends EngineManager
             );
         }
 
-        Algolia3UserAgent::addCustomUserAgent('Laravel Scout', Scout::VERSION);
+        if (class_exists(Algolia3UserAgent::class)) {
+            Algolia3UserAgent::addCustomUserAgent('Laravel Scout', Scout::VERSION);
 
-        return Algolia3Engine::make(
-            config: $algoliaConfig,
-            headers: $this->defaultAlgoliaHeaders(),
-            softDelete: false
-        );
+            return Algolia3Engine::make(
+                config: $algoliaConfig,
+                headers: $this->defaultAlgoliaHeaders(),
+                softDelete: false
+            );
+        }
+
+        throw new Exception('Please install the suggested Algolia client: algolia/algoliasearch-client-php.');
     }
 
     public function createTntsearchDriver(): TNTSearchEngine
