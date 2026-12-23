@@ -3,7 +3,7 @@
 namespace ClarkWinkelmann\Scout\Job;
 
 use ClarkWinkelmann\Scout\ScoutModelWrapper;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Laravel\Scout\Jobs\RemoveableScoutCollection;
 
 class RemoveFromSearch extends \Laravel\Scout\Jobs\RemoveFromSearch
 {
@@ -12,18 +12,23 @@ class RemoveFromSearch extends \Laravel\Scout\Jobs\RemoveFromSearch
     protected function restoreCollection($value)
     {
         if (!$value->class || count($value->id) === 0) {
-            return new EloquentCollection;
+            return new RemoveableScoutCollection;
         }
 
-        return new EloquentCollection(
+        return new RemoveableScoutCollection(
             collect($value->id)->map(function ($id) use ($value) {
-                $model = new ScoutModelWrapper(new $value->class);
+                $realModel = new $value->class;
+                $model = new ScoutModelWrapper($realModel);
 
-                $keyName = $this->getUnqualifiedScoutKeyName(
-                    $model->getScoutKeyName()
-                );
+                $keyName = $model->getScoutKeyName();
+                $keyType = $realModel->getKeyType();
 
-                $model->getRealModel()->forceFill([$keyName => $id]);
+                if (in_array($keyType, ['int', 'integer'], true) && is_numeric($id)) {
+                    $id = (int) $id;
+                }
+
+                $realModel->forceFill([$keyName => $id]);
+                $model->setKeyType($keyType)->forceFill([$keyName => $id]);
 
                 return $model;
             })

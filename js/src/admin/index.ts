@@ -1,8 +1,9 @@
 import app from 'flarum/admin/app';
+import Extend from 'flarum/common/extenders';
 
-app.initializers.add('dshovchko-scout', () => {
-    app.extensionData.for('dshovchko-scout')
-        .registerSetting({
+export const extend = [
+    new Extend.Admin()
+        .setting(() => ({
             type: 'select',
             setting: 'clarkwinkelmann-scout.driver',
             options: {
@@ -13,26 +14,26 @@ app.initializers.add('dshovchko-scout', () => {
             },
             default: 'null',
             label: app.translator.trans('clarkwinkelmann-scout.admin.setting.driver'),
-        })
-        .registerSetting({
+        }))
+        .setting(() => ({
             type: 'text',
             setting: 'clarkwinkelmann-scout.prefix',
             label: app.translator.trans('clarkwinkelmann-scout.admin.setting.prefix'),
-        })
-        .registerSetting({
+        }))
+        .setting(() => ({
             type: 'switch',
             setting: 'clarkwinkelmann-scout.queue',
             label: app.translator.trans('clarkwinkelmann-scout.admin.setting.queue'),
             help: app.translator.trans('clarkwinkelmann-scout.admin.setting.queueHelp'),
-        })
-        .registerSetting({
+        }))
+        .setting(() => ({
             type: 'number',
             setting: 'clarkwinkelmann-scout.limit',
             label: app.translator.trans('clarkwinkelmann-scout.admin.setting.limit'),
             placeholder: app.translator.trans('clarkwinkelmann-scout.admin.setting.limitPlaceholder'),
             help: app.translator.trans('clarkwinkelmann-scout.admin.setting.limitHelp'),
-        })
-        .registerSetting({
+        }))
+        .setting(() => ({
             type: 'select',
             setting: 'clarkwinkelmann-scout.rankingStrategy',
             options: {
@@ -45,77 +46,78 @@ app.initializers.add('dshovchko-scout', () => {
             default: 'default',
             label: app.translator.trans('clarkwinkelmann-scout.admin.setting.rankingStrategy'),
             help: app.translator.trans('clarkwinkelmann-scout.admin.setting.rankingStrategyHelp'),
-        })
-        .registerSetting({
+        }))
+        .setting(() => ({
             type: 'number',
             setting: 'clarkwinkelmann-scout.queryMinLength',
             label: app.translator.trans('clarkwinkelmann-scout.admin.setting.queryMinLength'),
             placeholder: app.translator.trans('clarkwinkelmann-scout.admin.setting.queryMinLengthPlaceholder'),
             help: app.translator.trans('clarkwinkelmann-scout.admin.setting.queryMinLengthHelp'),
-        })
-        .registerSetting({
+        }))
+        .setting(() => ({
             type: 'text',
             setting: 'clarkwinkelmann-scout.algoliaId',
             label: app.translator.trans('clarkwinkelmann-scout.admin.setting.algoliaId'),
-        })
-        .registerSetting({
+        }))
+        .setting(() => ({
             type: 'text',
             setting: 'clarkwinkelmann-scout.algoliaSecret',
             label: app.translator.trans('clarkwinkelmann-scout.admin.setting.algoliaSecret'),
-        })
-        .registerSetting({
+        }))
+        .setting(() => ({
             type: 'text',
             setting: 'clarkwinkelmann-scout.algoliaConnectTimeout',
             label: app.translator.trans('clarkwinkelmann-scout.admin.setting.algoliaConnectTimeout'),
-        })
-        .registerSetting({
+        }))
+        .setting(() => ({
             type: 'text',
             setting: 'clarkwinkelmann-scout.algoliaReadTimeout',
             label: app.translator.trans('clarkwinkelmann-scout.admin.setting.algoliaReadTimeout'),
-        })
-        .registerSetting({
+        }))
+        .setting(() => ({
             type: 'text',
             setting: 'clarkwinkelmann-scout.algoliaWriteTimeout',
             label: app.translator.trans('clarkwinkelmann-scout.admin.setting.algoliaWriteTimeout'),
-        })
-        .registerSetting({
+        }))
+        .setting(() => ({
             type: 'text',
             setting: 'clarkwinkelmann-scout.meilisearchHost',
             label: app.translator.trans('clarkwinkelmann-scout.admin.setting.meilisearchHost'),
             placeholder: '127.0.0.1:7700',
-        })
-        .registerSetting({
+        }))
+        .setting(() => ({
             type: 'text',
             setting: 'clarkwinkelmann-scout.meilisearchKey',
             label: app.translator.trans('clarkwinkelmann-scout.admin.setting.meilisearchKey'),
-        })
-        .registerSetting({
+        }))
+        .setting(() => ({
             type: 'number',
             setting: 'clarkwinkelmann-scout.tntsearchMaxDocs',
             label: app.translator.trans('clarkwinkelmann-scout.admin.setting.tntsearchMaxDocs'),
             placeholder: '500',
-        })
-        .registerSetting({
+        }))
+        .setting(() => ({
             type: 'switch',
             setting: 'clarkwinkelmann-scout.tntsearchFuzziness',
             label: app.translator.trans('clarkwinkelmann-scout.admin.setting.tntsearchFuzziness'),
-        })
-        .registerSetting({
+        }))
+        .setting(() => ({
             type: 'number',
             setting: 'clarkwinkelmann-scout.tntsearchFuzzyDistance',
             label: app.translator.trans('clarkwinkelmann-scout.admin.setting.tntsearchFuzzyDistance'),
             placeholder: '2',
-        })
-        .registerSetting({
+        }))
+        .setting(() => ({
             type: 'number',
             setting: 'clarkwinkelmann-scout.tntsearchFuzzyPrefixLength',
             label: app.translator.trans('clarkwinkelmann-scout.admin.setting.tntsearchFuzzyPrefixLength'),
             placeholder: '50',
-        })
-        .registerSetting({
+        }))
+        .setting(() => ({
             type: 'text',
             setting: 'clarkwinkelmann-scout.tntsearchFuzzyMaxExpansions',
             label: app.translator.trans('clarkwinkelmann-scout.admin.setting.tntsearchFuzzyMaxExpansions'),
             placeholder: '2',
-        });
-});
+        })),
+];
+

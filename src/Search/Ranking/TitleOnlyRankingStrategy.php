@@ -29,12 +29,12 @@ class TitleOnlyRankingStrategy implements RankingStrategyInterface
         $discussionExactIdsSql = count($discussionExactIds) > 0 ? implode(', ', array_fill(0, count($discussionExactIds), '?')) : '0';
         $discussionIdsSql = count($discussionIds) > 0 ? implode(', ', array_fill(0, count($discussionIds), '?')) : '0';
 
-        $query = $search->getQuery();
+        $query = $search->getQuery()->getQuery();
         $grammar = $query->getGrammar();
 
         $query
             ->where(function (\Illuminate\Database\Query\Builder $query) use ($discussionAllIds) {
-                $query->whereIn('id', $discussionAllIds);
+                $query->whereIn('discussions.id', $discussionAllIds);
             })
             ->selectRaw($grammar->wrapTable('discussions') . '.first_post_id as most_relevant_post_id')
             ->groupBy('discussions.id');

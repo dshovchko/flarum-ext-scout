@@ -48,14 +48,14 @@ class ExactTitlePostRankingStrategy implements RankingStrategyInterface
 
         $postExactIdsSql = count($postExactIds) > 0 ? str_repeat(', ?', count($postExactIds)) : ', 0';
 
-        $query = $search->getQuery();
+        $query = $search->getQuery()->getQuery();
         $grammar = $query->getGrammar();
 
         $allMatchingPostsQuery = Post::whereVisibleTo($search->getActor())
             ->select('posts.discussion_id')
-            ->selectRaw('FIELD(id' . $postIdsSql . ') as priority', $postIdsMerged)
+            ->selectRaw('FIELD(posts.id' . $postIdsSql . ') as priority', $postIdsMerged)
             ->where('posts.type', 'comment')
-            ->whereIn('id', $postIdsMerged);
+            ->whereIn('posts.id', $postIdsMerged);
 
         // Using wrap() instead of wrapTable() in join subquery to skip table prefixes
         // Using raw() in the join table name to use the same prefixless name
@@ -74,28 +74,28 @@ class ExactTitlePostRankingStrategy implements RankingStrategyInterface
         // Code based on Flarum\Discussion\Search\Gambit\FulltextGambit
         $subquery = Post::whereVisibleTo($search->getActor())
             ->select('posts.discussion_id')
-            ->selectRaw('id as most_relevant_post_id')
+            ->selectRaw('posts.id as most_relevant_post_id')
             ->join(
                 new Expression('(' . $bestMatchingPostQuery->toSql() . ') ' . $grammar->wrap('best_matching_posts')),
                 $query->raw('best_matching_posts.discussion_id'),
                 '=',
                 'posts.discussion_id'
             )
-            ->whereIn('id', $postIdsMerged)
-            ->whereRaw('FIELD(id' . $postIdsSql . ') = best_matching_posts.min_priority', $postIdsMerged)
+            ->whereIn('posts.id', $postIdsMerged)
+            ->whereRaw('FIELD(posts.id' . $postIdsSql . ') = best_matching_posts.min_priority', $postIdsMerged)
             ->addBinding($bestMatchingPostQuery->getBindings(), 'join');
 
         $exactPostsDiscussionsQuery = Post::whereVisibleTo($search->getActor())
             ->select('posts.discussion_id')
             ->where('posts.type', 'comment')
-            ->whereIn('id', $postExactIds)
+            ->whereIn('posts.id', $postExactIds)
             ->groupBy('posts.discussion_id');
 
         $query
             ->where(function (\Illuminate\Database\Query\Builder $query) use ($discussionAllIds) {
                 $query
-                    ->whereNotNull('most_relevant_post_id')
-                    ->orWhereIn('id', $discussionAllIds);
+                    ->whereNotNull('posts_ft.most_relevant_post_id')
+                    ->orWhereIn('discussions.id', $discussionAllIds);
             })
             ->selectRaw('COALESCE(posts_ft.most_relevant_post_id, ' . $grammar->wrapTable('discussions') . '.first_post_id) as most_relevant_post_id')
             ->leftJoin(

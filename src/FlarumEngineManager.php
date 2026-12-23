@@ -2,15 +2,17 @@
 
 namespace ClarkWinkelmann\Scout;
 
-use Algolia\AlgoliaSearch\Config\SearchConfig;
-use Algolia\AlgoliaSearch\SearchClient as Algolia;
-use Algolia\AlgoliaSearch\Support\UserAgent;
+use Algolia\AlgoliaSearch\Support\AlgoliaAgent as Algolia4UserAgent;
+use Algolia\AlgoliaSearch\Support\UserAgent as Algolia3UserAgent;
 use Exception;
 use Flarum\Foundation\Paths;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Illuminate\Database\ConnectionInterface;
 use Laravel\Scout\EngineManager;
+use Laravel\Scout\Engines\Algolia3Engine;
+use Laravel\Scout\Engines\Algolia4Engine;
 use Laravel\Scout\Engines\AlgoliaEngine;
+use Laravel\Scout\Scout;
 use TeamTNT\Scout\Engines\TNTSearchEngine;
 use TeamTNT\TNTSearch\TNTSearch;
 
@@ -21,35 +23,49 @@ class FlarumEngineManager extends EngineManager
      */
     public function createAlgoliaDriver(): AlgoliaEngine
     {
-        $this->ensureAlgoliaClientIsInstalled();
-
-        UserAgent::addCustomUserAgent('Laravel Scout', '9.4.7');
-
         /**
          * @var SettingsRepositoryInterface $settings
          */
         $settings = resolve(SettingsRepositoryInterface::class);
 
-        $config = SearchConfig::create(
-            $settings->get('clarkwinkelmann-scout.algoliaId'),
-            $settings->get('clarkwinkelmann-scout.algoliaSecret')
-        )->setDefaultHeaders(
-            $this->defaultAlgoliaHeaders()
-        );
+        $algoliaConfig = [
+            'id' => (string) $settings->get('clarkwinkelmann-scout.algoliaId'),
+            'secret' => (string) $settings->get('clarkwinkelmann-scout.algoliaSecret'),
+        ];
 
-        if (is_int($connectTimeout = $settings->get('clarkwinkelmann-scout.algoliaConnectTimeout'))) {
-            $config->setConnectTimeout($connectTimeout);
+        if (is_numeric($connectTimeout = $settings->get('clarkwinkelmann-scout.algoliaConnectTimeout'))) {
+            $algoliaConfig['connect_timeout'] = (int) $connectTimeout;
         }
 
-        if (is_int($readTimeout = $settings->get('clarkwinkelmann-scout.algoliaReadTimeout'))) {
-            $config->setReadTimeout($readTimeout);
+        if (is_numeric($readTimeout = $settings->get('clarkwinkelmann-scout.algoliaReadTimeout'))) {
+            $algoliaConfig['read_timeout'] = (int) $readTimeout;
         }
 
-        if (is_int($writeTimeout = $settings->get('clarkwinkelmann-scout.algoliaWriteTimeout'))) {
-            $config->setWriteTimeout($writeTimeout);
+        if (is_numeric($writeTimeout = $settings->get('clarkwinkelmann-scout.algoliaWriteTimeout'))) {
+            $algoliaConfig['write_timeout'] = (int) $writeTimeout;
         }
 
-        return new AlgoliaEngine(Algolia::createWithConfig($config));
+        if (class_exists(Algolia4UserAgent::class)) {
+            Algolia4UserAgent::addAlgoliaAgent('Laravel Scout', 'Laravel Scout', Scout::VERSION);
+
+            return Algolia4Engine::make(
+                config: $algoliaConfig,
+                headers: $this->defaultAlgoliaHeaders(),
+                softDelete: false
+            );
+        }
+
+        if (class_exists(Algolia3UserAgent::class)) {
+            Algolia3UserAgent::addCustomUserAgent('Laravel Scout', Scout::VERSION);
+
+            return Algolia3Engine::make(
+                config: $algoliaConfig,
+                headers: $this->defaultAlgoliaHeaders(),
+                softDelete: false
+            );
+        }
+
+        throw new Exception('Please install the suggested Algolia client: algolia/algoliasearch-client-php.');
     }
 
     public function createTntsearchDriver(): TNTSearchEngine
